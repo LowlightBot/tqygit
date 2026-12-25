@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<!--
+作者信息：
+github:https://github.com/YU123-ZZZ
+吾爱破解:https://www.52pojie.cn/home.php?mod=space&uid=2394304
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="可自由定制文案、音乐与图片的浪漫告白礼物网页模板">
+    <title>圣诞礼物 · 小大王专属</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="zhu.png">
+    <link rel="apple-touch-icon" href="zhu.png">
+    <!-- 登录页全部样式：背景氛围、登录卡片、樱花画布和赞赏弹窗 -->
+    <style>
+        /*
+         * GitHub：https://github.com/YU123-ZZZ
+         * 吾爱破解：https://www.52pojie.cn/home.php?mod=space&uid=2394304
+         */
+        /* 全局主题变量，集中保存玻璃效果、文字和状态颜色 */
+        :root {
+            --ios-glass: rgba(255, 255, 255, 0.18);
+            --ios-blur: blur(50px);
+            --accent-color: #007aff;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.65);
+            --danger-color: #ff453a;
+            --success-color: #30d158;
+        }
+
+        * {margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent;}
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+            background: #000 url('bg.png') no-repeat center center;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        /* Ambient Light Effect */
+        .ambient-light {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(120, 80, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(255, 60, 140, 0.12) 0%, transparent 50%);
+            animation: ambientFloat 12s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes ambientFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 1%) rotate(1deg); }
+            66% { transform: translate(-1%, 2%) rotate(-1deg); }
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.3) 100%);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            z-index: 2;
+        }
+
+        /* 页面中央的密码登录卡片 */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 88%;
+            max-width: 360px;
+            padding: 48px 32px;
+            background: rgba(45, 45, 50, 0.48);
+            backdrop-filter: blur(60px) saturate(180%);
+            -webkit-backdrop-filter: blur(60px) saturate(180%);
+            border-radius: 44px;
+            border: 0.5px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 
+                0 32px 64px rgba(0,0,0,0.6),
+                inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .shake {
+            animation: iosShake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes iosShake {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            10% { transform: translate3d(-3px, 0, 0) rotate(-0.5deg); }
+            20% { transform: translate3d(3px, 0, 0) rotate(0.5deg); }
+            30% { transform: translate3d(-4px, 0, 0) rotate(-0.5deg); }
+            40% { transform: translate3d(4px, 0, 0) rotate(0.5deg); }
+            50% { transform: translate3d(-3px, 0, 0) rotate(-0.3deg); }
+            60% { transform: translate3d(3px, 0, 0) rotate(0.3deg); }
+            70% { transform: translate3d(-2px, 0, 0) rotate(-0.2deg); }
+            80% { transform: translate3d(2px, 0, 0) rotate(0.2deg); }
+            90% { transform: translate3d(-1px, 0, 0) rotate(-0.1deg); }
+        }
+
+        .icon-circle {
+            width: 96px;
+            height: 96px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.05) 100%);
+            border-radius: 50%;
+            margin: 0 auto 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            box-shadow: 
+                inset 0 2px 4px rgba(255, 255, 255, 0.1),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.1),
+                0 0 40px rgba(255, 100, 150, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.1), inset 0 -2px 4px rgba(0, 0, 0, 0.1), 0 0 40px rgba(255, 100, 150, 0.3); }
+            50% { box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.15), inset 0 -2px 4px rgba(0, 0, 0, 0.1), 0 0 60px rgba(255, 100, 150, 0.5); }
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.85) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        p.subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-weight: 400;
+            line-height: 1.5;
+            letter-spacing: 0.3px;
+        }
+
+        .music-hint {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.92);
+            margin-bottom: 32px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, rgba(255,100,130,0.25) 0%, rgba(180,100,255,0.2) 100%);
+            padding: 10px 18px;
+            border-radius: 24px;
+            border: 0.5px solid rgba(255, 255, 255, 0.12);
+        }
+        
+        .music-hint svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+            animation: musicPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        input {
+            width: 100%;
+            height: 54px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 0 18px;
+            color: #fff;
+            font-size: 17px;
+            outline: none;
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-align: center;
+            letter-spacing: 4px;
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0;
+            font-size: 15px;
+        }
+
+        input:focus {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 
+                0 0 0 4px rgba(255, 255, 255, 0.06),
+                0 0 30px rgba(100, 180, 255, 0.15);
+        }
+
+        button {
+            width: 100%;
+            height: 54px;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            color: #000;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 
+                0 8px 24px rgba(0, 0, 0, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            margin-top: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        button:active {
+            transform: scale(0.97);
+            opacity: 0.9;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .toast {
+            position: fixed;
+            top: max(60px, env(safe-area-inset-top, 60px));
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: rgba(50, 50, 55, 0.92);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 26px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 100;
+            white-space: nowrap;
+            pointer-events: none;
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.error { background: rgba(255, 60, 60, 0.92); }
+        .toast.success { background: rgba(50, 210, 100, 0.92); }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0,0,0,0.1);
+            border-top-color: #000;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #sakuraCanvas {
+            position: fixed;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+       
+    </style>
+</head>
+<body>
+    <!--
+    GitHub：https://github.com/YU123-ZZZ
+    吾爱破解：https://www.52pojie.cn/home.php?mod=space&uid=2394304
+    -->
+    <!-- 背景氛围层与樱花画布，不参与登录交互 -->
+    <div class="ambient-light"></div>
+    <div class="bg-overlay"></div>
+    <canvas id="sakuraCanvas"></canvas>
+    <div class="toast" id="toast"></div>
+
+    <!-- 登录主区域：修改标题、提示和按钮文字时只需编辑这里 -->
+    <div class="container" id="mainContainer">
+        <div class="icon-circle">🔐</div>
+        <h1>有一份心意，等小大王开启</h1>
+        <p class="subtitle">小大王，猜猜我给你送了什么？</p>
+
+        <div class="music-hint">
+            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            <span>温馨提示：开启礼物后请留意背景音乐</span>
+        </div>
+
+        <div class="input-group">
+            <input type="password" id="passwordInput" placeholder="请输入访问密码" autocomplete="off">
+        </div>
+        <button id="loginBtn">解锁浪漫惊喜</button>
+    </div>
+
+   
+
+    <script>
+        // GitHub：https://github.com/YU123-ZZZ
+        // 吾爱破解：https://www.52pojie.cn/home.php?mod=space&uid=2394304
+
+        
+        // ========== 花瓣飘落效果 ==========
+        // 下面这些参数只控制花瓣数量、大小、透明度和速度。
+        const CONFIG = {
+            petalOpacity: 0.7,      // 花瓣透明度（0-1，值越大越不透明）
+            petalCount: 55,         // 花瓣数量（同时在屏幕上飘落的花瓣数量）
+            petalSizeMin: 2,        // 花瓣最小尺寸（像素，值越大花瓣越大）
+            petalSizeMax: 20,       // 花瓣最大尺寸（像素，值越大花瓣越大）
+            fallSpeedMin: 1,        // 花瓣下落最小速度（值越大下落越快）
+            fallSpeedMax: 2,        // 花瓣下落最大速度（值越大下落越快）
+        };
+
+        const canvas = document.getElementById('sakuraCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 每一个 Sakura 实例代表屏幕上的一片花瓣。
+        class Sakura {
+            constructor(){
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * (CONFIG.petalSizeMax - CONFIG.petalSizeMin) + CONFIG.petalSizeMin;
+                this.speedY = Math.random() * (CONFIG.fallSpeedMax - CONFIG.fallSpeedMin) + CONFIG.fallSpeedMin;
+                this.speedX = Math.random() * 2 - 1;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 4 - 2;
+                this.baseOpacity = Math.random() * 0.5 + 0.5;
+                this.oscillation = Math.random() * 50 + 20;
+                this.oscillationSpeed = Math.random() * 0.05 + 0.02;
+                this.time = Math.random() * 100;
+            }
+
+            update() {
+                this.time += this.oscillationSpeed;
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.time) * 0.5;
+                this.rotation += this.rotationSpeed;
+
+                if (this.y > canvas.height + 20) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.globalAlpha = this.baseOpacity * CONFIG.petalOpacity;
+
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size);
+                ctx.bezierCurveTo(
+                    this.size * 0.6, -this.size * 0.5,
+                    this.size * 0.5, this.size * 0.5,
+                    0, this.size
+                );
+                ctx.bezierCurveTo(
+                    -this.size * 0.5, this.size * 0.5,
+                    -this.size * 0.6, -this.size * 0.5,
+                    0, -this.size
+                );
+                
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size);
+                gradient.addColorStop(0, 'rgba(255, 182, 193, 0.9)');
+                gradient.addColorStop(0.5, 'rgba(255, 192, 203, 0.7)');
+                gradient.addColorStop(1, 'rgba(255, 105, 180, 0.5)');
+                
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size * 0.8);
+                ctx.quadraticCurveTo(0, 0, 0, this.size * 0.8);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        const sakuras = [];
+
+        for (let i = 0; i < CONFIG.petalCount; i++) {
+            const sakura = new Sakura();
+            sakura.y = Math.random() * canvas.height;
+            sakuras.push(sakura);
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            sakuras.forEach(sakura => {
+                sakura.update();
+                sakura.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+
+        document.addEventListener('click', (e) => {
+            for (let i = 0; i < 5; i++) {
+                const sakura = new Sakura();
+                sakura.x = e.clientX;
+                sakura.y = e.clientY;
+                sakura.baseOpacity = 1;
+                sakuras.push(sakura);
+            }
+            while (sakuras.length > 100) {
+                sakuras.shift();
+            }
+        });
+
+      
+        const DEFAULT_PASSWORD = 'TQYXYH'; // 
+        let isProcessing = false;
+        
+        function showToast(msg, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast';
+            if (type === 'error') toast.classList.add('error');
+            else if (type === 'success') toast.classList.add('success');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function shakeContainer() {
+            const container = document.getElementById('mainContainer');
+            container.classList.remove('shake');
+            void container.offsetWidth;
+            container.classList.add('shake');
+        }
+
+        function setLoading(btn, loading) {
+            if (loading) {
+                btn.innerHTML = '<span class="spinner"></span>处理中';
+                btn.disabled = true;
+                isProcessing = true;
+            } else {
+                btn.innerHTML = '解锁浪漫惊喜';
+                btn.disabled = false;
+                isProcessing = false;
+            }
+        }
+
+        document.getElementById('loginBtn').onclick = () => {
+            if (isProcessing) return;
+            const btn = document.getElementById('loginBtn');
+            const pwd = document.getElementById('passwordInput').value;
+            
+            if (!pwd) {
+                shakeContainer();
+                return showToast('请输入密码', 'error');
+            }
+            
+            setLoading(btn, true);
+            
+            if (pwd === DEFAULT_PASSWORD) {
+                showToast('解锁成功', 'success');
+                sessionStorage.setItem('loggedIn', 'true');
+                setTimeout(() => window.location.href = 'gift.html', 600);
+            } else {
+                shakeContainer();
+                showToast('密码错误，请重试', 'error');
+                document.getElementById('passwordInput').value = '';
+            }
+            
+            setLoading(btn, false);
+        };
+
+        document.getElementById('passwordInput').onkeydown = (e) => {
+            if (e.key === 'Enter') document.getElementById('loginBtn').click();
+        };
+    </script>
+</body>
+</html>

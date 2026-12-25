@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<!--
+作者信息：
+github:https://github.com/YU123-ZZZ
+吾爱破解:https://www.52pojie.cn/home.php?mod=space&uid=2394304
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="gift.png">
+    <meta name="description" content="一份带有音乐、烟花、爱心爆炸和浪漫弹窗的电子礼物">
+    <title>圣诞礼物 · 烟花与心意</title>
+    <!-- 检查是否已登录，未登录则跳转 -->
+    <!-- 礼物页访问检查：必须先从登录页输入正确密码 -->
+    <script>
+        if (!sessionStorage.getItem('loggedIn')) {
+            window.location.href = 'index.html';
+        }
+    </script>
+    <!-- 礼物页全部样式：烟花、弹窗、控制栏、爱心和赞赏弹窗 -->
+    <style>
+        /*
+         * GitHub：https://github.com/YU123-ZZZ
+         * 吾爱破解：https://www.52pojie.cn/home.php?mod=space&uid=2394304
+         */
+        /* 页面主题色和通用玻璃效果参数 */
+        :root {
+            --ios-glass: rgba(255, 255, 255, 0.65);
+            --ios-blur: blur(25px);
+            --accent-color: #ff4d88;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Fireworks Canvas */
+        #fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto; 
+        }
+
+        /* Overlay for interaction */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(15px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
+            pointer-events: auto;
+        }
+
+        .gift-box {
+            font-size: 80px;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .tap-hint {
+            font-size: 18px;
+            font-weight: 500;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Container for Popups - Full Screen */
+        .notification-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* Apple Style Frosted Glass Popup */
+        .popup {
+            position: absolute;
+            width: auto;
+            min-width: 150px;
+            max-width: 300px;
+            min-height: 80px;
+            
+            /* Enhanced Apple Glass Effect */
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                0 2px 10px rgba(255, 77, 136, 0.05);
+            
+            border-radius: 20px;
+            
+            opacity: 0;
+            transform: scale(0.92) translateY(8px);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            
+            pointer-events: auto;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .popup-content {
+            width: 100%;
+            padding: 18px 20px;
+            color: #1d1d1f;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+            letter-spacing: -0.01em;
+            text-align: center;
+white-space: normal;
+            word-wrap: break-word;
+            overflow: hidden;
+        }
+
+        .popup.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        
+        /* Heart Popup Styles - Bigger and better looking */
+        .heart-popup {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(255, 105, 180, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            padding: 12px 10px;
+            opacity: 0;
+            transition: all 0.5s;
+            z-index: 1001;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            font-size: 13px;
+            color: #d23669;
+            font-weight: bold;
+            transform: translate(-50%, -50%) scale(0.8);
+            animation: heartPulse 1.5s infinite;
+            min-width: 100px;
+            min-height: 55px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        
+        @keyframes heartPulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); }
+            50% { transform: translate(-50%, -50%) scale(0.95); }
+            100% { transform: translate(-50%, -50%) scale(0.8); }
+        }
+        
+        .heart-popup.show {
+            opacity: 1;
+        }
+
+        .surprise-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            background: rgba(255, 255, 255, 0.85);
+            color: #000;
+            padding: 24px 30px;
+            border-radius: 24px;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            backdrop-filter: blur(25px);
+            width: 85vw;
+            max-width: 360px;
+        }
+        
+        .surprise-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Control Bar */
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10001; 
+            display: flex;
+            gap: 25px;
+            opacity: 0;
+            transition: opacity 1s 2s;
+            pointer-events: auto;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: auto;
+            min-width: 56px;
+            height: 56px;
+            padding: 0 14px;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: transform 0.2s, background 0.2s, color 0.2s;
+            user-select: none;
+        }
+        
+        .btn-label {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .control-btn.active {
+            background: rgba(255, 255, 255, 0.45);
+            color: var(--accent-color);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 20px rgba(255, 77, 136, 0.3);
+        }
+        
+        .control-btn.off {
+            opacity: 0.6;
+            filter: grayscale(1);
+        }
+        
+        .control-btn:active { 
+            transform: scale(0.92); 
+        }
+
+        /* Pure Mode styles */
+        .pure-mode-banner {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ff6b9d, #ff4d88);
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10002;
+            opacity: 0;
+            transition: opacity 0.5s;
+            box-shadow: 0 4px 20px rgba(255, 77, 136, 0.4);
+            letter-spacing: 1px;
+        }
+        
+        .pure-mode-banner.show {
+            opacity: 1;
+        }
+
+       
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!--
+    GitHub：https://github.com/YU123-ZZZ
+    吾爱破解：https://www.52pojie.cn/home.php?mod=space&uid=2394304
+    -->
+    <!-- 全屏 Canvas 用来绘制烟花和爱心粒子 -->
+    <canvas id="fireworks"></canvas>
+    
+    <!-- 背景音乐会在用户点击礼物后尝试播放 -->
+    <audio id="bgm" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 开场遮罩：点击礼物后才正式开始整段效果 -->
+    <div id="overlay">
+        <div class="gift-box" onclick="startShow()">🎁</div>
+        <div class="tap-hint">轻轻一点，让烟花替我说给小大王听</div>
+    </div>
+    
+    <div class="surprise-popup" id="surprisePopup">别走，后面还有惊喜...</div>
+
+    <div class="notification-container" id="popupArea"></div>
+
+    <!-- 底部控制栏：音乐、烟花和纯享模式 -->
+    <div class="controls" id="controls">
+        <div class="control-btn active" id="musicBtn" onclick="toggleMusic()">🎵</div>
+        <div class="control-btn active" id="fireworksBtn" onclick="toggleFireworks()">🎆</div>
+        <div class="control-btn" id="pureModeBtn" onclick="togglePureMode()">✨<span class="btn-label">纯享</span></div>
+    </div>
+    
+    <div class="pure-mode-banner" id="pureModeBanner">✨ 纯享模式已开启 ✨</div>
+
+    
+    <script>
+        // GitHub：https://github.com/YU123-ZZZ
+        // 吾爱破解：https://www.52pojie.cn/home.php?mod=space&uid=2394304
+
+      
+
+        // --- 自定义文案 ---
+        // 普通弹窗会从下面的数组中随机选择一句显示。
+        const MESSAGES = [
+            "第一次遇见小大王的那天，我记了很久",
+            "谢谢你让普通的日子变得闪闪发光",
+            "找呀找呀找朋友，找到一个小大王",
+            "想陪你看很多很多次日落",
+            "也想要和你有个我们的家！！！！",
+            "愿今后的每一个纪念日都有我",
+            "zhuizhuizhui爱小大王的小小徐",
+        ];
+        
+        // --- 页面运行状态 ---
+        // 这些变量记录音乐、烟花、弹窗流程和纯享模式是否开启。
+        let audioPlaying = false;
+        let fireworksEnabled = true;
+        let popupIntervalId = null;
+        let surpriseTimerId = null;
+        let isFinaleMode = false;
+        let isPureMode = false;
+        
+        const bgm = document.getElementById('bgm');
+        const musicBtn = document.getElementById('musicBtn');
+        const fireworksBtn = document.getElementById('fireworksBtn');
+        const pureModeBtn = document.getElementById('pureModeBtn');
+        
+        // --- 礼物流程入口 ---
+        // 用户点击礼物后，从这里依次启动音乐、烟花、弹窗和最终惊喜。
+        function startShow() {
+            const overlay = document.getElementById('overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.style.pointerEvents = 'none';
+            }, 800);
+            
+            toggleMusic();
+            
+            document.getElementById('controls').style.opacity = '1';
+            
+            loopFireworks();
+            // Start popups after 5 seconds
+            setTimeout(startPopups, 5000);
+            
+            // Delay surprise trigger to account for the initial 5s delay
+            surpriseTimerId = setTimeout(triggerSurprise, 35000); // 30s + 5s delay
+        }
+
+        function toggleMusic() {
+            if (audioPlaying) {
+                bgm.pause();
+                audioPlaying = false;
+                musicBtn.classList.remove('active');
+                musicBtn.classList.add('off');
+            } else {
+                bgm.volume = 0.6;
+                bgm.play().then(() => {
+                    audioPlaying = true;
+                    musicBtn.classList.add('active');
+                    musicBtn.classList.remove('off');
+                }).catch(e => console.log("Audio autoplay prevented:", e));
+            }
+        }
+        
+        function toggleFireworks() {
+            fireworksEnabled = !fireworksEnabled;
+            if (fireworksEnabled) {
+                fireworksBtn.classList.add('active');
+                fireworksBtn.classList.remove('off');
+            } else {
+                fireworksBtn.classList.remove('active');
+                fireworksBtn.classList.add('off');
+            }
+        }
+        
+        function togglePureMode() {
+            isPureMode = !isPureMode;
+            const banner = document.getElementById('pureModeBanner');
+            
+            if (isPureMode) {
+                pureModeBtn.classList.add('active');
+                // Stop and clear all popups
+                if (popupIntervalId) clearInterval(popupIntervalId);
+                if (surpriseTimerId) clearTimeout(surpriseTimerId);
+                document.querySelectorAll('.popup, .heart-popup').forEach(p => {
+                    p.style.opacity = '0';
+                    setTimeout(() => p.remove(), 400);
+                });
+                document.getElementById('surprisePopup').classList.remove('show');
+                isFinaleMode = false;
+                // Show banner
+                banner.classList.add('show');
+                setTimeout(() => banner.classList.remove('show'), 3000);
+            } else {
+                pureModeBtn.classList.remove('active');
+                // Restart popup flow
+                startPopups();
+                surpriseTimerId = setTimeout(triggerSurprise, 35000);
+            }
+        }
+
+        // ==================== 烟花粒子引擎 ====================
+        // GitHub：https://github.com/YU123-ZZZ
+        // 吾爱破解：https://www.52pojie.cn/home.php?mod=space&uid=2394304
+        // Canvas 尺寸会跟随浏览器窗口变化，避免旋转手机后画面错位。
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        let W = canvas.width = window.innerWidth;
+        let H = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        });
+
+        let fireworks = [];
+        let particles = [];
+
+        // --- Tools ---
+        function rand(min, max) { return min + Math.random() * (max - min); }
+        function randInt(min, max) { return Math.floor(rand(min, max)); }
+
+        function randomColor(baseHue = null) {
+            if (baseHue === null) baseHue = randInt(0, 360);
+            const modes = [0,1,1,2,4]; 
+            const mode = modes[randInt(0, modes.length-1)];
+            if (mode === 0) return baseHue;
+            if (mode === 1) return (baseHue + rand(-30,30)) % 360;
+            if (mode === 2) return (baseHue + 180) % 360;
+            if (mode === 4) return [baseHue, baseHue+120, baseHue+240][randInt(0,2)];
+            return baseHue;
+        }
+
+        function hsl(h, s = 100, l = 60, a = 1) {
+            return `hsla(${((h%360)+360)%360 | 0}, ${s}%, ${l}%, ${a})`;
+        }
+        
+        // Particle 表示一颗烟花粒子，负责位置、速度、透明度和生命周期。
+        class Particle {
+            constructor(x, y, hue, vx, vy, size = 3.5) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.hue = hue;
+                this.size = size;
+                this.alpha = 1;
+                this.friction = 0.99;   
+                this.gravity = 0.03 + Math.random()*0.02;
+                this.life = rand(50, 100); 
+            }
+
+            update() {
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha = this.life / 100;
+                this.life--;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = hsl(this.hue, 100, 80, 0.6);
+                ctx.fillStyle = hsl(this.hue, 90, 60 + this.alpha*35);
+                const sz = this.size * (0.5 + this.alpha * 1.2);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, sz, 0, Math.PI*2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Firework 表示一枚升空并在指定位置爆开的烟花。
+        class Firework {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = rand(W * 0.1, W * 0.9);
+                this.y = H + 40;
+                this.targetY = rand(H * 0.20, H * 0.45);
+                this.vx = rand(-1.2, 1.2);
+                this.vy = rand(-14, -20);
+                this.hue = randInt(0, 360);
+                this.phase = 0;
+                this.trail = [];
+                this.flicker = 0;
+            }
+
+            update() {
+                if (this.phase === 0) {
+                    this.vy += 0.08;
+                    this.vx += (Math.random() - 0.5) * 0.05;
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    this.flicker = rand(-0.1, 0.1);
+                    this.trail.push({x:this.x, y:this.y});
+                    if (this.trail.length > 40) this.trail.shift();
+
+                    if (this.y <= this.targetY) {
+                        this.phase = 1;
+                        this.explode();
+                    }
+                }
+            }
+
+            explode() {
+                const types = [
+                    this.shellClassic, this.shellRing, this.shellWillow, 
+                    this.shellCrown, this.shellHeart, this.shellRainbow
+                ];
+                types[randInt(0, types.length)].call(this);
+            }
+            
+            explodeAt(x, y) {
+                this.x = x;
+                this.y = y;
+                this.explode();
+            }
+
+            shellClassic() {
+                const count = randInt(30, 50);
+                for (let i = 0; i < count; i++) {
+                    const angle = i / count * Math.PI * 2;
+                    const speed = rand(2.2, 5.2);
+                    const hue = randomColor(this.hue);
+                    particles.push(new Particle(this.x, this.y, hue, Math.cos(angle)*speed, Math.sin(angle)*speed - rand(0,2), rand(2.8,5)));
+                }
+            }
+            shellRing() {
+                for (let i = 0; i < 20; i++) {
+                    const a = i / 20 * Math.PI * 2;
+                    const hue = randomColor(this.hue + 180);
+                    particles.push(new Particle(this.x, this.y, hue, Math.cos(a)*5.5, Math.sin(a)*5.5, 4));
+                }
+                for (let i = 0; i < 25; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const sp = rand(1.8, 4);
+                    particles.push(new Particle(this.x, this.y, randomColor(this.hue), Math.cos(angle)*sp, Math.sin(angle)*sp, 2.5));
+                }
+            }
+            shellWillow() {
+                const count = randInt(30, 50);
+                for (let i = 0; i < count; i++) {
+                    const angle = rand(-0.8, 0.8) - Math.PI/2;
+                    const sp = rand(2.5, 5.5);
+                    const hue = randomColor(this.hue);
+                    const p = new Particle(this.x, this.y, hue, Math.cos(angle)*sp, Math.sin(angle)*sp - 1.5, rand(3,5));
+                    p.gravity = 0.06;
+                    p.friction = 0.98;
+                    p.life = rand(80, 150);
+                    particles.push(p);
+                }
+            }
+            shellCrown() {
+                for (let i = 0; i < 40; i++) {
+                    const angle = i / 40 * Math.PI * 2;
+                    const r = 4 + Math.sin(angle * 8) * 1.5;
+                    const vx = Math.cos(angle) * r;
+                    const vy = Math.sin(angle) * r - 4;
+                    particles.push(new Particle(this.x, this.y, randomColor(this.hue), vx*1.1, vy*1.1, rand(3,5.5)));
+                }
+            }
+            shellHeart() {
+                for (let i = 0; i < 40; i++) {
+                    const t = i / 40 * Math.PI * 2;
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                    const scale = rand(0.22, 0.38);
+                    particles.push(new Particle(this.x, this.y, randomColor(this.hue + 330), x*scale*10, y*scale*9 - 3, rand(2.8,5)));
+                }
+            }
+            shellRainbow() {
+                const count = randInt(50, 80);
+                for (let i = 0; i < count; i++) {
+                    const hue = (this.hue + i / count * 300) % 360;
+                    const speed = rand(3, 6.5);
+                    const angle = i / count * Math.PI * 2 + rand(-0.1,0.1);
+                    particles.push(new Particle(this.x, this.y, hue, Math.cos(angle)*speed, Math.sin(angle)*speed - rand(0,2.5), rand(2.5,5)));
+                }
+            }
+
+            draw() {
+                if (this.phase === 1) return;
+                ctx.save();
+                for (let i = 0; i < this.trail.length; i++) {
+                    const t = this.trail[i];
+                    const ratio = i / this.trail.length;
+                    ctx.globalAlpha = ratio * 0.7;
+                    ctx.fillStyle = hsl(this.hue + ratio*40, 100, 65 + ratio*30, ratio*0.6);
+                    const sz = 2 + ratio * 5;
+                    ctx.fillRect(t.x - sz/2, t.y - sz/2, sz, sz*1.8 + this.flicker*3);
+                }
+                ctx.restore();
+                ctx.save();
+                ctx.globalAlpha = 0.94 + Math.sin(Date.now()*0.012)*0.06;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#fff8';
+                ctx.fillStyle = '#fffce8';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 4.5, 0, Math.PI*2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createInstantFirework(x, y) {
+            const fw = new Firework();
+            fw.hue = randInt(0, 360);
+            fw.explodeAt(x, y);
+        }
+
+        function loopFireworks() {
+            requestAnimationFrame(loopFireworks);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0,0,W,H);
+            ctx.globalCompositeOperation = 'lighter';
+            if (fireworksEnabled && !isFinaleMode) {
+                if (Math.random() < 0.02) { 
+                    fireworks.push(new Firework());
+                }
+            }
+            fireworks = fireworks.filter(fw => {
+                fw.update();
+                fw.draw();
+                return fw.phase === 0;
+            });
+            if (particles.length > 500) particles.splice(0, particles.length - 500);
+            particles = particles.filter(p => {
+                p.update();
+                p.draw();
+                return p.life > 0 && p.alpha > 0.01;
+            });
+        }
+
+        canvas.addEventListener('mousedown', e => {
+            if (fireworksEnabled) {
+                const fw = new Firework();
+                fw.x = e.clientX;
+                fireworks.push(fw);
+            }
+        });
+        
+        canvas.addEventListener('touchstart', (e) => {
+            if (!fireworksEnabled) return;
+            for (let i = 0; i < e.touches.length; i++) {
+                const t = e.touches[i];
+                if (t.clientY < window.innerHeight - 100) { 
+                   const fw = new Firework();
+                   fw.x = t.clientX;
+                   fireworks.push(fw);
+                }
+            }
+        }, {passive: true});
+
+        // --- Popup Logic ---
+        let popupCount = 0;
+        const maxPopups = 30;
+
+        // 开始循环生成普通情话弹窗。
+        function startPopups() {
+            if (popupIntervalId) clearInterval(popupIntervalId);
+            popupIntervalId = setInterval(() => {
+                if (document.hidden || isFinaleMode || isPureMode) return;
+                if (document.querySelectorAll('.popup').length < maxPopups) { 
+                    createPopup();
+                }
+            }, 250);
+        }
+
+        function createPopup(customText = null, customX = null, customY = null, duration = 4000) {
+            const popup = document.createElement('div');
+            popup.className = 'popup';
+            
+            const text = customText || MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
+            
+            const content = document.createElement('div');
+            content.className = 'popup-content';
+            content.textContent = text;
+            popup.appendChild(content);
+            
+            let left, top;
+            if (customX !== null && customY !== null) {
+                left = customX;
+                top = customY;
+            } else {
+                const popupWidth = 200; 
+                const popupHeight = 100;
+                const maxLeft = window.innerWidth - popupWidth - 15;
+                const maxTop = window.innerHeight - popupHeight - 80;
+                
+                left = Math.max(15, Math.floor(Math.random() * maxLeft));
+                top = Math.max(50, Math.floor(Math.random() * maxTop));
+            }
+            
+            popup.style.left = `${left}px`;
+            popup.style.top = `${top}px`;
+            
+            document.getElementById('popupArea').appendChild(popup);
+            
+            requestAnimationFrame(() => {
+                popup.classList.add('show');
+            });
+            
+            if (duration > 0) {
+                setTimeout(() => {
+                    popup.style.opacity = '0';
+                    setTimeout(() => {
+                        if (popup.parentNode) popup.remove();
+                    }, 400);
+                }, duration);
+            }
+            
+            return popup;
+        }
+
+        // --- Surprise Logic ---
+        function triggerSurprise() {
+            if (isPureMode) return;
+            const surprisePopup = document.getElementById('surprisePopup');
+            surprisePopup.classList.add('show');
+            
+            if (popupIntervalId) clearInterval(popupIntervalId);
+            
+            setTimeout(() => {
+                surprisePopup.classList.remove('show');
+                startHeartFinale();
+            }, 3000);
+        }
+        
+        // ==================== HEART FINALE ====================
+        // 最终流程：让弹窗按爱心轨迹出现，完成后触发粒子爆炸。
+        function startHeartFinale() {
+            isFinaleMode = true;
+            
+            document.querySelectorAll('.popup').forEach(p => {
+                p.style.opacity = '0';
+                setTimeout(() => p.remove(), 500);
+            });
+
+            // Generate heart points using parametric equation
+            // x(t) = 16 * sin³(t), y(t) = 13*cos(t) - 5*cos(2t) - 2*cos(3t) - cos(4t)
+            const centerX = W / 2;
+            const centerY = H / 2;
+            
+            // Calculate scale based on screen size
+            // iPhone 14 Pro Max: 430x932 -> use 22 scale for 120 points
+            // Desktop: scale proportionally
+            const minDim = Math.min(W, H);
+            // Base scale: 22 for reference screen, adjust for larger screens
+            const baseScale = 22;
+            const referenceDim = 932; // iPhone 14 Pro Max height as reference
+            const heartScale = baseScale * (minDim / referenceDim);
+            
+            // Generate 120 heart points (as per reference)
+            const heartPopupCount = 120;
+            const points = [];
+            
+            for (let i = 0; i < heartPopupCount; i++) {
+                const t = (i / heartPopupCount) * 2 * Math.PI;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                points.push({
+                    x: centerX + x * heartScale,
+                    y: centerY - y * heartScale
+                });
+            }
+
+            // Draw heart popups one by one
+            let i = 0;
+            const baseInterval = 0.2; // seconds between each popup
+            
+            const drawInterval = setInterval(() => {
+                if (i >= points.length) {
+                    clearInterval(drawInterval);
+                    // After all hearts are drawn, wait then explode
+                    setTimeout(explodeHeart, 2000); 
+                    return;
+                }
+                
+                const chars = ["我好喜欢你", "圣诞礼物", "谈清媛", "心意", "小大王", "喜欢吗？"];
+                let text;
+                if (i === points.length - 1) {
+                    text = "喜欢吗？";
+                    } else {
+                 text = chars[Math.floor(Math.random() * chars.length)];
+                }
+                const p = points[i];
+                
+                const popup = document.createElement('div');
+                popup.className = 'heart-popup';
+                popup.textContent = text;
+                // Use the same positioning as reference: point.x - 45, point.y - 25
+                popup.style.left = p.x + 'px';
+                popup.style.top = p.y + 'px';
+
+                document.body.appendChild(popup);
+                setTimeout(() => popup.style.opacity = '1', 10);
+                
+                i++;
+            }, baseInterval * 1000);
+        }
+
+        function explodeHeart() {
+            const finalePopups = document.querySelectorAll('.heart-popup');
+            
+            const wasEnabled = fireworksEnabled;
+            fireworksEnabled = true; 
+
+            // Heart explosion hues (pink to red)
+            const heartHues = [340, 350, 0, 20, 330, 10, 350];
+            
+            // Calculate explosion scale based on screen size
+            const minDim = Math.min(W, H);
+            const baseScale = 22;
+            const referenceDim = 932;
+            const explodeScale = baseScale * (minDim / referenceDim);
+            
+            // Create heart-shaped explosion at center
+            function createHeartExplosion() {
+                // Main heart outline - 80 points
+                for (let i = 0; i < 80; i++) {
+                    const t = (i / 80) * 2 * Math.PI;
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                    
+                    // Random variation for organic feel
+                    const scaleVar = 0.8 + Math.random() * 0.4;
+                    const speed = 3 + Math.random() * 4;
+                    const angle = Math.atan2(hy, hx);
+                    
+                    const p = new Particle(
+                        W / 2 + hx * explodeScale * 0.5,
+                        H / 2 + hy * explodeScale * 0.5,
+                        heartHues[i % heartHues.length] + Math.random() * 30,
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed - 2,
+                        4 + Math.random() * 3
+                    );
+                    p.gravity = 0.03;
+                    p.friction = 0.98;
+                    p.life = rand(80, 150);
+                    particles.push(p);
+                }
+                
+                // Inner heart fill - 60 points with smaller scale
+                for (let i = 0; i < 60; i++) {
+                    const t = (i / 60) * 2 * Math.PI;
+                    const r = 0.4 + Math.random() * 0.4; // Random radius for fill
+                    const hx = 16 * Math.pow(Math.sin(t), 3) * r;
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * r;
+                    
+                    const speed = 2 + Math.random() * 3;
+                    const angle = Math.atan2(hy, hx);
+                    
+                    const p = new Particle(
+                        W / 2 + hx * explodeScale * 0.4,
+                        H / 2 + hy * explodeScale * 0.4,
+                        heartHues[Math.floor(Math.random() * heartHues.length)],
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed - 1,
+                        3 + Math.random() * 2
+                    );
+                    p.gravity = 0.02;
+                    p.friction = 0.985;
+                    p.life = rand(60, 120);
+                    particles.push(p);
+                }
+            }
+            
+            // Trigger multiple layered heart explosions for dramatic effect
+            createHeartExplosion();
+            setTimeout(createHeartExplosion, 100);
+            setTimeout(createHeartExplosion, 200);
+
+            // Fade out all heart popups
+            setTimeout(() => {
+                finalePopups.forEach((popup) => {
+                    popup.style.opacity = '0';
+                    popup.style.transform = 'translate(-50%, -50%) scale(0.5)';
+                    setTimeout(() => popup.remove(), 500);
+                });
+            }, 100);
+
+            // Reset after explosion
+            setTimeout(() => {
+                particles = []; 
+                setTimeout(() => {
+                    isFinaleMode = false;
+                    startPopups(); 
+                    fireworksEnabled = wasEnabled; 
+                    if (fireworksBtn.classList.contains('active')) {
+                        fireworksEnabled = true;
+                    }
+                }, 2000); 
+            }, 5000); 
+        }
+    </script>
+</body>
+</html>
